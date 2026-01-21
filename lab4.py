@@ -27,17 +27,39 @@ def tree_builder(nodes:list, level:int, acorn:str) -> list:
             nodes.append(tree_builder(n, level+1, acorn_placer()))
     return nodes
 
+
 def acorn_placer() -> str:
     return f"L{random.randrange(1,TREE_DEPTH)}-{random.randrange(1,NODE_DEPTH)}"
     
+
 def run():
-    # create a tree and start placing acorns
     tree = tree_builder([], 1, acorn_placer())
-    # print the tree for testing.
-    # TODO: REMOVE THIS PRINT STATEMENT BEFORE YOU SUBMIT YOUR LAB
-    print(tree)
-# insert your solution code here
-# end solution
+    found = []
+
+    for subtree in tree:
+        walk(subtree, ["L0-0"], found)
+
+    print(f"You have {len(found)} acorns on your tree!")
+    print("They are located on the following branches:")
+    for path in found:
+        print(path)
+
+    
+def walk(subtree, path, found):
+    label = subtree[0]
+    
+    if "(acorn)" in label:
+        clean_label = label.replace("(acorn)", "")
+        full_path = path + [clean_label]
+        found.append(" -> ".join(full_path))
+        subtree[0] = clean_label
+    else:
+        full_path = path + [label]
+
+    for child in subtree[1:]:
+        walk(child, full_path, found)
+
+
 if __name__ == "__main__":
     print("Welcome to PyAcornFinder! \n")
     run()
